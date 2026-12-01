@@ -7,7 +7,6 @@ package org.owasp.webgoat.lessons.jwt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
-import static org.owasp.webgoat.lessons.jwt.JWTVotesEndpoint.JWT_PASSWORD;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -22,6 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.owasp.webgoat.WithWebGoatUser;
 import org.owasp.webgoat.container.plugins.LessonTest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -29,6 +29,9 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @WithWebGoatUser
 public class JWTVotesEndpointTest extends LessonTest {
+
+  @Value("${webgoat.jwt.votes.secret}")
+  private String jwtSecret;
 
   @BeforeEach
   public void setup() {
@@ -207,7 +210,7 @@ public class JWTVotesEndpointTest extends LessonTest {
     claims.put("user", "Intruder");
     String token =
         Jwts.builder()
-            .signWith(io.jsonwebtoken.SignatureAlgorithm.HS512, JWT_PASSWORD)
+            .signWith(io.jsonwebtoken.SignatureAlgorithm.HS512, jwtSecret)
             .setClaims(claims)
             .compact();
 
@@ -225,7 +228,7 @@ public class JWTVotesEndpointTest extends LessonTest {
     claims.put("user", "Intruder");
     String token =
         Jwts.builder()
-            .signWith(io.jsonwebtoken.SignatureAlgorithm.HS512, JWT_PASSWORD)
+            .signWith(io.jsonwebtoken.SignatureAlgorithm.HS512, jwtSecret)
             .setClaims(claims)
             .compact();
 
